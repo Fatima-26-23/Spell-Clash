@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spell Clash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" style="flex-direction:column;gap:24px;">
+
+  <div class="card" id="coverScreen">
+    <div class="title-wrap center">
+      <h1>⚡ Spell Clash</h1>
+      <p>A turn-based spellcasting battle. Choose your side of the wand — step into the arena yourself, or sit back and watch two agents duke it out.</p>
+    </div>
+
+    <div class="modes">
+      <div class="mode-card" data-mode="you-vs-agent">
+        <h3>🧙 You vs Agent</h3>
+        <p>Pick your spells yourself and face off against an AI opponent. Every cast, shield, and heal is your call.</p>
+      </div>
+      <div class="mode-card" data-mode="agent-vs-agent">
+        <h3>🤖 Agent vs Agent</h3>
+        <p>Sit back and spectate — two AI duelists cast spells against each other while the Chronicle narrates every move.</p>
+      </div>
+    </div>
+
+    <div class="hint" style="text-align:center;margin-top:4px;">Pick a mode above to continue to setup.</div>
+  </div>
+
+  <div class="card" id="playerSetupScreen" style="display:none;">
+    <div class="title-wrap center">
+      <h1>🧙 You vs Agent</h1>
+      <p>Tell us your name and pick the model powering your opponent.</p>
+    </div>
+
+    <div class="setup-row">
+      <div class="field">
+        <label>Your name</label>
+        <input type="text" id="playerNameInput" placeholder="Enter your name" maxlength="20" />
+      </div>
+      <div class="field">
+        <label>Opponent's model</label>
+        <select id="opponentModel">
+          <option value="llama3.1">llama3.1</option>
+          <option value="phi4-mini">phi4-mini</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hint" style="text-align:center;">Your opponent will cast spells automatically once the duel begins.</div>
+
+    <div class="center" style="margin-top:8px;">
+      <button class="btn" id="startPlayerDuel">Start Duel</button>
+    </div>
+  </div>
+
+  <div class="card" id="agentSetupScreen" style="display:none;">
+    <div class="title-wrap center">
+      <h1>🤖 Agent vs Agent</h1>
+      <p>Choose which model powers each duelist.</p>
+    </div>
+
+    <div class="setup-row">
+      <div class="field">
+        <label>Agent A model</label>
+        <select id="agentAModel">
+          <option value="llama3.1">llama3.1</option>
+          <option value="phi4-mini">phi4-mini</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Agent B model</label>
+        <select id="agentBModel">
+          <option value="llama3.1">llama3.1</option>
+          <option value="phi4-mini">phi4-mini</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hint" style="text-align:center;">Both agents will cast spells automatically once the duel begins.</div>
+
+    <div class="center" style="margin-top:8px;">
+      <button class="btn" id="startAgentDuel">Start Duel</button>
+    </div>
+  </div>
+
+  <div class="card" id="battleScreen" style="display:none;">
+    <div class="chronicle">
+      <h3>📜 Spectator's Chronicle</h3>
+      <div class="log-list">
+        <div class="log-entry">The duel begins. Wands raised.</div>
+      </div>
+    </div>
+
+    <div class="turn-banner" id="turnBanner">You's turn</div>
+
+    <div class="arena">
+      <div class="duelist active" id="leftDuelist">
+        <div class="cast-fx" id="leftFx"></div>
+        <div class="duelist-name">
+          <span id="leftName">You</span>
+          <span class="tag" id="leftTag">human</span>
+        </div>
+        <div class="hpwrap">
+          <div class="hpbar-bg"><div class="hpbar-fill" id="leftHpFill" style="width:100%;background:var(--emerald-bright);"></div></div>
+          <div class="hpnum" id="leftHpNum">100 / 100 HP</div>
+        </div>
+        <div class="shield-badge" id="leftShield">🛡 Shielded — next hit halved</div>
+      </div>
+
+      <div class="vs">VS</div>
+
+      <div class="duelist" id="rightDuelist">
+        <div class="cast-fx" id="rightFx"></div>
+        <div class="duelist-name">
+          <span id="rightName">Agent B</span>
+          <span class="tag" id="rightTag">llama3.1</span>
+        </div>
+        <div class="hpwrap">
+          <div class="hpbar-bg"><div class="hpbar-fill" id="rightHpFill" style="width:100%;background:var(--emerald-bright);"></div></div>
+          <div class="hpnum" id="rightHpNum">100 / 100 HP</div>
+        </div>
+        <div class="shield-badge" id="rightShield">🛡 Shielded — next hit halved</div>
+      </div>
+    </div>
+
+    <div class="spellgrid turn-active" id="spellgrid">
+      <button class="spellbtn" data-spell="Expelliarmus">
+        <span class="sname">Expelliarmus</span>
+        <span class="sdesc">Disarming Charm</span>
+        <span class="sdmg">⚔ 12 dmg</span>
+        <span class="cd-badge"></span>
+      </button>
+      <button class="spellbtn" data-spell="Riddikulus">
+        <span class="sname">Riddikulus</span>
+        <span class="sdesc">Boggart-Banishing Spell</span>
+        <span class="sdmg">⚔ 15 dmg</span>
+        <span class="cd-badge"></span>
+      </button>
+      <button class="spellbtn" data-spell="Stupefy">
+        <span class="sname">Stupefy</span>
+        <span class="sdesc">Stunning Spell</span>
+        <span class="sdmg">⚔ 18 dmg</span>
+        <span class="cd-badge"></span>
+      </button>
+      <button class="spellbtn" data-spell="Confringo">
+        <span class="sname">Confringo</span>
+        <span class="sdesc">Blasting Curse</span>
+        <span class="sdmg">⚔ 25 dmg</span>
+        <span class="cd-badge"></span>
+      </button>
+      <button class="spellbtn" data-spell="Sectumsempra">
+        <span class="sname">Sectumsempra</span>
+        <span class="sdesc">Dark Slashing Curse</span>
+        <span class="sdmg">⚔ 30 dmg</span>
+        <span class="cd-badge"></span>
+      </button>
+      <button class="spellbtn" data-spell="Protego">
+        <span class="sname">Protego</span>
+        <span class="sdesc">Halves the next hit taken</span>
+        <span class="sdmg">🛡 shield</span>
+        <span class="cd-badge"></span>
+      </button>
+      <button class="spellbtn" data-spell="Rennervate">
+        <span class="sname">Rennervate</span>
+        <span class="sdesc">Restores 15 health</span>
+        <span class="sdmg">✚ +15 hp</span>
+        <span class="cd-badge"></span>
+      </button>
+    </div>
+
+    <div class="agent-waiting" id="agentWaiting" style="display:none;">
+      <div class="spinner"></div> <span id="agentWaitingText">Agent is choosing a spell…</span>
+    </div>
+
+    <div class="center" id="gameOverBar" style="display:none;margin-top:6px;">
+      <div class="winner-banner" id="winnerBanner">🏆 You win!</div>
+      <button class="btn" id="playAgainBtn">Duel Again</button>
+    </div>
+
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
